@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tatlı Mola Pastanesi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    /* Pastel Renk Paleti */
+    :root {
+      --toz-pembe: #f8d7da;
+      --bebe-mavisi: #d4ebf2;
+      --lila: #e6d6f5;
+      --lila-koyu: #9c7bb8;
+      --beyaz: #ffffff;
+      --acik-kahve: #d7c4b7;
+      --koyu-kahve: #5c4033;
+      --arka-plan: #faf7f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--arka-plan);
+      color: var(--koyu-kahve);
+      overflow-x: hidden;
+    }
+
+    /* Üst Menü */
+    header {
+      background: linear-gradient(90deg, var(--toz-pembe), var(--lila), var(--bebe-mavisi));
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--koyu-kahve);
+      font-style: italic;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--koyu-kahve);
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    nav a:hover,
+    nav a.aktif {
+      background-color: var(--beyaz);
+      color: var(--lila-koyu);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Sayfa Alanı */
+    .sayfa-kapsayici {
+      max-width: 1150px;
+      margin: 30px auto 40px auto;
+      padding: 0 20px;
+      perspective: 1500px;
+      min-height: 60vh;
+    }
+
+    /* AYRI DIV: Süslü Püslü Hoş Geldiniz Kutusu */
+    #hosgeldin-kutusu {
+      display: none;
+      text-align: center;
+      font-family: 'Great Vibes', cursive;
+      font-size: 52px;
+      color: #6b3e52;
+      margin-bottom: 30px;
+      padding: 30px 20px;
+      background: linear-gradient(135deg, #fff0f3 0%, #f3e8ff 50%, #e0f2fe 100%);
+      border-radius: 30px;
+      border: 4px double #d4a373;
+      box-shadow: 0 12px 35px rgba(156, 123, 184, 0.25), inset 0 0 25px rgba(255, 255, 255, 0.9);
+      position: relative;
+      overflow: hidden;
+      transform-origin: left center;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9), 0 0 12px rgba(248, 215, 218, 0.8);
+    }
+
+    #hosgeldin-kutusu.aktif {
+      display: block;
+      animation: yaprakGecisi 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    #hosgeldin-kutusu::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+      transform: skewX(-25deg);
+      animation: parilti 4s infinite;
+    }
+
+    .suslu-alt-yazi {
+      display: block;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #9c7bb8;
+      margin-top: 8px;
+      text-shadow: none;
+    }
+
+    @keyframes parilti {
+      0% { left: -100%; }
+      40% { left: 150%; }
+      100% { left: 150%; }
+    }
+
+    .sus-ikon {
+      display: inline-block;
+      font-size: 32px;
+      margin: 0 10px;
+      vertical-align: middle;
+      animation: hafifSalinim 2.5s ease-in-out infinite;
+    }
+
+    @keyframes hafifSalinim {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      50% { transform: rotate(10deg) scale(1.15); }
+    }
+
+    /* Sayfa Kartları ve 3D Kırışan Yaprak Geçiş Efekti */
+    .sayfa {
+      display: none;
+      background-color: var(--beyaz);
+      padding: 35px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(92, 64, 51, 0.08);
+      transform-origin: left center;
+    }
+
+    .sayfa.aktif {
+      display: block;
+      animation: yaprakGecisi 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Sadece Ana Sayfa için yavaşlatılmış geçiş */
+    #anasayfa.aktif {
+      animation-duration: 1.8s;
+    }
+
+    @keyframes yaprakGecisi {
+      0% {
+        opacity: 0;
+        transform: rotateY(-65deg) skewY(5deg) scale(0.94);
+        filter: brightness(0.92);
+      }
+      50% {
+        opacity: 0.85;
+        transform: rotateY(8deg) skewY(-2deg) scale(1.01);
+        filter: brightness(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) skewY(0deg) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+      color: var(--koyu-kahve);
+    }
+
+    .alt-baslik {
+      color: #8a6d62;
+      margin-bottom: 25px;
+      font-size: 16px;
+    }
+
+    /* Ürün Kartları */
+    .urun-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .urun-karti {
+      background-color: var(--arka-plan);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--acik-kahve);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .urun-karti:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .urun-karti img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .urun-bilgi {
+      padding: 15px;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .urun-bilgi h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: var(--koyu-kahve);
+    }
+
+    .urun-bilgi p {
+      font-size: 13px;
+      color: #7a6359;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .kategori-etiket {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--lila-koyu);
+      background: var(--lila);
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      align-self: center;
+    }
+
+    /* 2026-2027 Fiyat Etiketi (Sipariş butonu yok, sadece fiyat) */
+    .fiyat {
+      display: inline-block;
+      align-self: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--koyu-kahve);
+      background-color: var(--toz-pembe);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--acik-kahve);
+    }
+
+    /* İçecek Alt Filtre Butonları */
+    .alt-butonlar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .kat-btn {
+      background-color: var(--bebe-mavisi);
+      color: var(--koyu-kahve);
+      border: none;
+      padding: 9px 20px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .kat-btn:hover {
+      background-color: var(--toz-pembe);
+    }
+
+    .kat-btn.aktif {
+      background-color: var(--lila-koyu);
+      color: var(--beyaz);
+    }
+
+    /* Hakkımızda Bölümü */
+    .hakkimizda-kutu {
+      display: flex;
+      gap: 35px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hakkimizda-metin {
+      flex: 1;
+      min-width: 280px;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .hakkimizda-metin p {
+      margin-bottom: 16px;
+    }
+
+    .hakkimizda-gorsel {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .hakkimizda-gorsel img {
+      width: 100%;
+      border-radius: 20px;
+      border: 4px solid var(--toz-pembe);
+      display: block;
+    }
+
+    /* İletişim Sayfası Kartları */
+    .iletisim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .iletisim-karti {
+      background-color: var(--arka-plan);
+      border: 2px solid var(--acik-kahve);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .iletisim-karti:hover {
+      transform: translateY(-5px);
+      border-color: var(--lila-koyu);
+    }
+
+    .iletisim-ikon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .iletisim-karti h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--koyu-kahve);
+    }
+
+    .iletisim-karti p,
+    .iletisim-karti a {
+      font-size: 15px;
+      color: #7a6359;
+      text-decoration: none;
+      line-height: 1.5;
+    }
+
+    .iletisim-karti a:hover {
+      color: var(--lila-koyu);
+      text-decoration: underline;
+    }
+
+    /* Sade Alt Bilgi */
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #8a6d62;
+      font-size: 14px;
+      margin-top: 40px;
+      border-top: 1px solid var(--acik-kahve);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ÜST MENÜ -->
+  <header>
+    <div class="logo">🍰 Tatlı Mola</div>
+    <nav>
+      <ul>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('anasayfa', this)" class="aktif">Ana Sayfa</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('pastalar', this)">Pastalar</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('tatlilar', this)">Tatlılar</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('tuzlular', this)">Tuzlular</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('icecekler', this)">İçecekler</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('hakkimizda', this)">Hakkımızda</a></li>
+        <li><a href="javascript:void(0)" onclick="sayfaDegistir('iletisim', this)">İletişim</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="sayfa-kapsayici">
+
+    <!-- AYRI DIV: Sadece Ana Sayfada görünen süslü Hoş Geldiniz kutusu -->
+    <div id="hosgeldin-kutusu" class="aktif">
+      <span class="sus-ikon">🌸</span>
+      <span class="sus-ikon">✨</span>
+      Tatlı Mola'ya Hoş Geldiniz
+      <span class="sus-ikon">✨</span>
+      <span class="sus-ikon">🌸</span>
+      <span class="suslu-alt-yazi">🎀 Tatlı Anların &amp; Sıcak Sohbetlerin Adresi 🎀</span>
+    </div>
+
+    <!-- 1. ANA SAYFA -->
+    <section id="anasayfa" class="sayfa aktif">
+      <h1>Öne Çıkan Lezzetler</h1>
+      <p class="alt-baslik">2026-2027 güncel menümüzle Pastalar, Tatlılar, Tuzlular ve İçecekler bölümlerimizi keşfedin.</p>
+
+      <div class="urun-grid">
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500&q=80" alt="Çilekli Rüya Pastası">
+          <div class="urun-bilgi">
+            <div>
+              <span class="kategori-etiket">Pasta</span>
+              <h3>Çilekli Rüya Pastası</h3>
+              <p>Taze çilek ve hafif kremalı yumuşacık pandispanya</p>
+            </div>
+            <span class="fiyat">320 ₺</span>
+          </div>
+        </div>
+
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80" alt="Çilekli Magnolia">
+          <div class="urun-bilgi">
+            <div>
+              <span class="kategori-etiket">Tatlı</span>
+              <h3>Çilekli Magnolia</h3>
+              <p>İpeksi muhallebi, bisküvi ve taze çilek uyumu</p>
+            </div>
+            <span class="fiyat">210 ₺</span>
+          </div>
+        </div>
+
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&q=80" alt="Peynirli Poğaça">
+          <div class="urun-bilgi">
+            <div>
+              <span class="kategori-etiket">Tuzlu</span>
+              <h3>Peynirli Poğaça</h3>
+              <p>Bol beyaz peynirli, sıcacık ve yumuşacık hamur</p>
+            </div>
+            <span class="fiyat">40 ₺</span>
+          </div>
+        </div>
+
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80" alt="Iced Caramel Latte">
+          <div class="urun-bilgi">
+            <div>
+              <span class="kategori-etiket">İçecek</span>
+              <h3>Iced Caramel Latte</h3>
+              <p>Buzlu espresso, soğuk süt ve karamel şurubu</p>
+            </div>
+            <span class="fiyat">165 ₺</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PASTALAR (10 ÇEŞİT) -->
+    <section id="pastalar" class="sayfa">
+      <h1>Pastalar (10 Çeşit)</h1>
+      <p class="alt-baslik">Taze malzemelerle hazırlanan özenli pasta çeşitlerimiz (Dilim fiyatları)</p>
+
+      <div class="urun-grid">
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80" alt="Çilekli Rüya Pastası">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>1. Çilekli Rüya Pastası</h3><p>Taze çilek ve özel pastacı kremalı pandispanya.</p></div>
+            <span class="fiyat">320 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80" alt="Çikolatalı Fantezi">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>2. Çikolatalı Fantezi</h3><p>Yoğun bitter çikolata ve ganaj dolgulu.</p></div>
+            <span class="fiyat">340 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=400&q=80" alt="Frambuazlı Cheesecake">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>3. Frambuazlı Cheesecake</h3><p>Yulaflı taban üzerinde hafif krema ve frambuaz sos.</p></div>
+            <span class="fiyat">310 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=400&q=80" alt="Red Velvet">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>4. Red Velvet</h3><p>Kırmızı kadife kek ve yumuşacık peynir kreması.</p></div>
+            <span class="fiyat">330 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1562440499-64c9a111f713?w=400&q=80" alt="Krokanlı Karamelli Pasta">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>5. Krokanlı Karamelli Pasta</h3><p>Çıtır badem krokan ve akışkan karamel uyumu.</p></div>
+            <span class="fiyat">325 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1542826438-bd32f43d626f?w=400&q=80" alt="Limonlu Mereng Pasta">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>6. Limonlu Mereng Pasta</h3><p>Ferahlatıcı limon kreması ve kızarmış mereng.</p></div>
+            <span class="fiyat">295 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400&q=80" alt="Fıstıklı Çikolatalı Pasta">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>7. Fıstıklı Çikolatalı Pasta</h3><p>Antep fıstığı parçaları ve sütlü çikolata kreması.</p></div>
+            <span class="fiyat">360 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&q=80" alt="Tiramisu Pasta">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>8. Tiramisu Pasta</h3><p>Espresso ile ıslatılmış kek ve mascarpone kreması.</p></div>
+            <span class="fiyat">315 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1557925923-cd4648e211a0?w=400&q=80" alt="Kara Orman Pastası">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>9. Kara Orman Pastası</h3><p>Vişneli, kakaolu ve bol kremalı klasik lezzet.</p></div>
+            <span class="fiyat">335 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&q=80" alt="Orman Meyveli Yaş Pasta">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Pasta</span><h3>10. Orman Meyveli Yaş Pasta</h3><p>Böğürtlen, yaban mersini ve vanilyalı krema.</p></div>
+            <span class="fiyat">345 ₺</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TATLILAR (10 ÇEŞİT) -->
+    <section id="tatlilar" class="sayfa">
+      <h1>Tatlılar (10 Çeşit)</h1>
+      <p class="alt-baslik">Sütlü tatlılardan çikolatalı atıştırmalıklara en sevilenler</p>
+
+      <div class="urun-grid">
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80" alt="Çilekli Magnolia">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>1. Çilekli Magnolia</h3><p>İpeksi muhallebi, bebe bisküvisi ve taze çilek.</p></div>
+            <span class="fiyat">210 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400&q=80" alt="Meyveli Tartölet">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>2. Meyveli Tartölet</h3><p>Kıtır tereyağlı hamur üzerinde renkli meyveler.</p></div>
+            <span class="fiyat">185 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1612203985729-70726954388c?w=400&q=80" alt="Klasik Ekler">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>3. Klasik Ekler</h3><p>Vanilyalı krema dolgulu, parlak çikolata soslu.</p></div>
+            <span class="fiyat">170 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400&q=80" alt="Frambuazlı Cupcake">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>4. Frambuazlı Cupcake</h3><p>Yumuşak kek ve renkli pastel krema süslemesi.</p></div>
+            <span class="fiyat">155 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1587668178277-295251f900ce?w=400&q=80" alt="Lotuslu Cheesecake Cup">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>5. Lotuslu Cheesecake Cup</h3><p>Karamelize bisküvi ve peynir kremalı pratik lezzet.</p></div>
+            <span class="fiyat">235 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&q=80" alt="Çikolatalı Sufle">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>6. Çikolatalı Sufle</h3><p>İçi akışkan sıcak çikolatalı fransız tatlısı.</p></div>
+            <span class="fiyat">260 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1558326567-98ae2405596b?w=400&q=80" alt="Renkli Makaronlar">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>7. Renkli Makaronlar (4'lü)</h3><p>Gül, fıstık, çilek ve limon aromalı bademli kurabiye.</p></div>
+            <span class="fiyat">220 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=400&q=80" alt="Profiterol">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>8. Profiterol</h3><p>Minik hamur topları ve yoğun sıcak çikolata sosu.</p></div>
+            <span class="fiyat">215 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=400&q=80" alt="Cevizli Brownie">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>9. Cevizli Brownie</h3><p>Islak dokulu, bol çikolatalı ve cevizli kare kek.</p></div>
+            <span class="fiyat">195 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&q=80" alt="Çilek Glazürlü Donut">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tatlı</span><h3>10. Çilek Glazürlü Donut</h3><p>Puf puf hamur üzerinde toz pembe çilek sosu.</p></div>
+            <span class="fiyat">125 ₺</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TUZLULAR (10 ÇEŞİT) -->
+    <section id="tuzlular" class="sayfa">
+      <h1>Tuzlular (10 Çeşit)</h1>
+      <p class="alt-baslik">Sabah kahvaltılarının ve çay saatlerinin vazgeçilmez tuzluları</p>
+
+      <div class="urun-grid">
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80" alt="Peynirli Poğaça">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>1. Peynirli Poğaça</h3><p>Bol beyaz peynirli, yumuşacık mayalı hamur.</p></div>
+            <span class="fiyat">40 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=400&q=80" alt="Su Böreği">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>2. Su Böreği (Porsiyon)</h3><p>El açması ince yufka ve taze peynir iç harcıyla.</p></div>
+            <span class="fiyat">145 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80" alt="Tereyağlı Kruvasan">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>3. Tereyağlı Kruvasan</h3><p>Kat kat açılmış, dışı çıtır içi yumuşak klasik lezzet.</p></div>
+            <span class="fiyat">110 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&q=80" alt="Ispanaklı Kiş">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>4. Ispanaklı Kiş</h3><p>Tereyağlı tart hamurunda kremalı ıspanak dolgusu.</p></div>
+            <span class="fiyat">160 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?w=400&q=80" alt="Zeytinli Açma">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>5. Zeytinli Açma</h3><p>Tel tel ayrılan, zeytin ezmeli sıcacık hamur.</p></div>
+            <span class="fiyat">45 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1509722747041-616f39b57569?w=400&q=80" alt="Kaşarlı Dereotlu Poğaça">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>6. Kaşarlı Dereotlu Poğaça</h3><p>Taze dereotu kokusu ve eriyen kaşar peyniri.</p></div>
+            <span class="fiyat">45 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400&q=80" alt="Susamlı Çubuklar">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>7. Susamlı Çubuklar (Porsiyon)</h3><p>Çay saatlerinin vazgeçilmezi çıtır tuzlu kurabiye.</p></div>
+            <span class="fiyat">95 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&q=80" alt="Hindi Fümeli Sandviç">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>8. Hindi Fümeli Sandviç</h3><p>Taze ekşi mayalı ekmek, yeşillik ve labne sos.</p></div>
+            <span class="fiyat">195 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80" alt="Mini Sebzeli Pizza">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>9. Mini Sebzeli Pizza</h3><p>Fesleğen soslu, mozzarella peynirli atıştırmalık.</p></div>
+            <span class="fiyat">85 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti">
+          <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=400&q=80" alt="Patatesli Kol Böreği">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Tuzlu</span><h3>10. Patatesli Kol Böreği</h3><p>Baharatlı patates harçlı, çıtır yufkalı börek.</p></div>
+            <span class="fiyat">130 ₺</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. İÇECEKLER (12 ÇEŞİT) -->
+    <section id="icecekler" class="sayfa">
+      <h1>İçecekler (12 Çeşit)</h1>
+      <p class="alt-baslik">Sıcak ve soğuk seçeneklerimizle molanıza keyif katın</p>
+
+      <div class="alt-butonlar">
+        <button type="button" class="kat-btn aktif" onclick="icecekFiltrele('hepsi', this)">Tümü (12)</button>
+        <button type="button" class="kat-btn" onclick="icecekFiltrele('sicak', this)">Sıcak İçecekler (6)</button>
+        <button type="button" class="kat-btn" onclick="icecekFiltrele('soguk', this)">Soğuk İçecekler (6)</button>
+      </div>
+
+      <div class="urun-grid">
+        <!-- SICAK (6) -->
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80" alt="Taze Demlenmiş Çay">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>1. Taze Demlenmiş Çay</h3><p>İnce belli bardakta sıcacık klasik çay.</p></div>
+            <span class="fiyat">45 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400&q=80" alt="Türk Kahvesi">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>2. Türk Kahvesi</h3><p>Bol köpüklü, yanında minik lokum ile.</p></div>
+            <span class="fiyat">95 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1534778101976-62847782c213?w=400&q=80" alt="Cappuccino">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>3. Cappuccino</h3><p>Zengin espresso ve kadifemsi süt köpüğü.</p></div>
+            <span class="fiyat">145 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&q=80" alt="Cafe Latte">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>4. Cafe Latte</h3><p>Yumuşak içimli bol sütlü espresso.</p></div>
+            <span class="fiyat">140 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&q=80" alt="Sıcak Çikolata">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>5. Sıcak Çikolata</h3><p>Gerçek Belçika çikolatası ile yoğun lezzet.</p></div>
+            <span class="fiyat">155 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item sicak">
+          <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=400&q=80" alt="Bitki Çayı">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Sıcak</span><h3>6. Bitki Çayı</h3><p>Papatya ve adaçayı doğal harmanı.</p></div>
+            <span class="fiyat">90 ₺</span>
+          </div>
+        </div>
+
+        <!-- SOĞUK (6) -->
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80" alt="Iced Caramel Latte">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>7. Iced Caramel Latte</h3><p>Soğuk süt, buz, espresso ve karamel sosu.</p></div>
+            <span class="fiyat">165 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&q=80" alt="Iced Americano">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>8. Iced Americano</h3><p>Sade, buz gibi ve canlandırıcı espresso.</p></div>
+            <span class="fiyat">135 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=400&q=80" alt="Ev Yapımı Limonata">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>9. Ev Yapımı Limonata</h3><p>Taze nane yapraklı, serinletici klasik tarif.</p></div>
+            <span class="fiyat">120 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80" alt="Şeftalili Soğuk Çay">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>10. Şeftalili Soğuk Çay</h3><p>Doğal demlenmiş çay ve taze şeftali aroması.</p></div>
+            <span class="fiyat">110 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&q=80" alt="Çilekli Milkshake">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>11. Çilekli Milkshake</h3><p>Taze çilek, dondurma ve soğuk süt uyumu.</p></div>
+            <span class="fiyat">175 ₺</span>
+          </div>
+        </div>
+        <div class="urun-karti icecek-item soguk">
+          <img src="https://images.unsplash.com/photo-1546173159-315724a31696?w=400&q=80" alt="Orman Meyveli Smoothie">
+          <div class="urun-bilgi">
+            <div><span class="kategori-etiket">Soğuk</span><h3>12. Orman Meyveli Smoothie</h3><p>Böğürtlen, ahududu ve buzlu ferah karışım.</p></div>
+            <span class="fiyat">180 ₺</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HAKKIMIZDA -->
+    <section id="hakkimizda" class="sayfa">
+      <h1>Hakkımızda</h1>
+      <p class="alt-baslik">Her şey bir genç kadının hayaliyle başladı...</p>
+
+      <div class="hakkimizda-kutu">
+        <div class="hakkimizda-metin">
+          <p>
+            <strong>Tatlı Mola</strong>, büyük bir mutfaktan ya da dev yatırımlardan değil;
+            küçük bir mutfakta kendi tariflerini deneyen <strong>genç bir kadının hayaliyle</strong> doğdu.
+          </p>
+          <p>
+            İnsanların günün yorgunluğunu bir dilim sıcak kek ve mis kokulu bir fincan kahveyle atabileceği,
+            kendilerini evlerinde hissedecekleri samimi ve huzurlu bir köşe oluşturmak istedik.
+          </p>
+          <p>
+            Bugün hâlâ ilk günkü heyecanla, katkı maddesi kullanmadan, en taze malzemelerle ve sevgiyle
+            üretmeye devam ediyoruz.
+          </p>
+        </div>
+        <div class="hakkimizda-gorsel">
+          <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=600&q=80" alt="Tatlı Mola Mutfak">
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. İLETİŞİM -->
+    <section id="iletisim" class="sayfa">
+      <h1>İletişim</h1>
+      <p class="alt-baslik">Bize ulaşmak veya pastanemizi ziyaret etmek için bilgilerimiz</p>
+
+      <div class="iletisim-grid">
+        <div class="iletisim-karti">
+          <div class="iletisim-ikon">📍</div>
+          <h3>Adresimiz</h3>
+          <p>Örnek Mahallesi, Pastane Sokak<br>No: 12, Merkez / Şehir</p>
+        </div>
+
+        <div class="iletisim-karti">
+          <div class="iletisim-ikon">📞</div>
+          <h3>Telefon</h3>
+          <p><a href="tel:+905550000000">0555 000 00 00</a></p>
+        </div>
+
+        <div class="iletisim-karti">
+          <div class="iletisim-ikon">✉️</div>
+          <h3>E-posta</h3>
+          <p><a href="mailto:iletisim@tatlimola.com">iletisim@tatlimola.com</a></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    🍰 Tatlı Mola Pastanesi • Sevgi ve Emekle Hazırlandı
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    function sayfaDegistir(sayfaId, tiklananLink) {
+      var sayfalar = document.querySelectorAll('.sayfa');
+      for (var i = 0; i < sayfalar.length; i++) {
+        sayfalar[i].classList.remove('aktif');
+      }
+
+      var linkler = document.querySelectorAll('nav a');
+      for (var j = 0; j < linkler.length; j++) {
+        linkler[j].classList.remove('aktif');
+      }
+
+      // Hoş geldiniz kutusunu sadece Ana Sayfa'da göster
+      var hosgeldin = document.getElementById('hosgeldin-kutusu');
+      if (sayfaId === 'anasayfa') {
+        hosgeldin.classList.remove('aktif');
+        void hosgeldin.offsetWidth;
+        hosgeldin.classList.add('aktif');
+      } else {
+        hosgeldin.classList.remove('aktif');
+      }
+
+      var secilenSayfa = document.getElementById(sayfaId);
+      if (secilenSayfa) {
+        void secilenSayfa.offsetWidth;
+        secilenSayfa.classList.add('aktif');
+      }
+
+      if (tiklananLink) {
+        tiklananLink.classList.add('aktif');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function icecekFiltrele(tur, tiklananButon) {
+      var butonlar = document.querySelectorAll('.kat-btn');
+      for (var i = 0; i < butonlar.length; i++) {
+        butonlar[i].classList.remove('aktif');
+      }
+      tiklananButon.classList.add('aktif');
+
+      var icecekler = document.querySelectorAll('.icecek-item');
+      for (var j = 0; j < icecekler.length; j++) {
+        if (tur === 'hepsi' || icecekler[j].classList.contains(tur)) {
+          icecekler[j].style.display = 'flex';
+        } else {
+          icecekler[j].style.display = 'none';
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>
